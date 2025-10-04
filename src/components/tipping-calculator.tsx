@@ -23,10 +23,24 @@ export function TippingCalculator() {
   const [customTipPercentage, setCustomTipPercentage] = useState<string>("")
   const [numberOfPeople, setNumberOfPeople] = useState<number>(2)
 
-  const [tipPerPerson, setTipPerPerson] = useState<number>(0)
-  const [totalPerPerson, setTotalPerPerson] = useState<number>(0)
+  const [tipPerPerson, setTipPerPerson] = useState<string>("$0.00")
+  const [totalPerPerson, setTotalPerPerson] = useState<string>("$0.00")
+  const [isMounted, setIsMounted] = useState(false)
 
   useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
+  const formatCurrency = (amount: number) => {
+    return amount.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+    })
+  }
+
+  useEffect(() => {
+    if (!isMounted) return;
+
     const billAmount = parseFloat(bill) || 0
     const peopleCount = numberOfPeople || 1
     const customTip = parseFloat(customTipPercentage) || 0
@@ -35,13 +49,13 @@ export function TippingCalculator() {
     if (billAmount > 0 && peopleCount > 0 && finalTipPercentage >= 0) {
       const totalTip = billAmount * finalTipPercentage
       const totalBill = billAmount + totalTip
-      setTipPerPerson(totalTip / peopleCount)
-      setTotalPerPerson(totalBill / peopleCount)
+      setTipPerPerson(formatCurrency(totalTip / peopleCount))
+      setTotalPerPerson(formatCurrency(totalBill / peopleCount))
     } else {
-      setTipPerPerson(0)
-      setTotalPerPerson(0)
+      setTipPerPerson(formatCurrency(0))
+      setTotalPerPerson(formatCurrency(0))
     }
-  }, [bill, tipPercentage, customTipPercentage, numberOfPeople])
+  }, [bill, tipPercentage, customTipPercentage, numberOfPeople, isMounted])
 
   const handleCustomTipChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setCustomTipPercentage(e.target.value)
@@ -57,13 +71,6 @@ export function TippingCalculator() {
 
   const handlePeopleChange = (change: number) => {
     setNumberOfPeople((prev) => Math.max(1, prev + change))
-  }
-
-  const formatCurrency = (amount: number) => {
-    return amount.toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-    })
   }
 
   return (
@@ -147,7 +154,7 @@ export function TippingCalculator() {
             <p className="text-sm text-muted-foreground">per person</p>
           </div>
           <p className="text-3xl font-bold font-headline text-primary transition-all duration-300">
-            {formatCurrency(tipPerPerson)}
+            {isMounted ? tipPerPerson : '$0.00'}
           </p>
         </div>
         <div className="flex justify-between items-center">
@@ -156,7 +163,7 @@ export function TippingCalculator() {
             <p className="text-sm text-muted-foreground">per person</p>
           </div>
           <p className="text-4xl font-bold font-headline text-primary transition-all duration-300">
-            {formatCurrency(totalPerPerson)}
+            {isMounted ? totalPerPerson : '$0.00'}
           </p>
         </div>
       </CardFooter>
